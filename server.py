@@ -115,10 +115,13 @@ class FotoAppHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
         if path != "/api/photos":
             self.send_json(404, {"error": "Ruta no encontrada"})
             return
+        if "action=reorder" in (parsed.query or ""):
+            return self.do_PUT()
 
         try:
             body = self.read_json_body()

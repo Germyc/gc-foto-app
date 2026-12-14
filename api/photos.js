@@ -279,6 +279,43 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, photos.map(attachPreviewUrl));
     }
 
+    // 4B. Reordenar galería (POST ?action=reorder o PUT /api/photos)
+    if (req.method === "PUT" || (req.method === "POST" && action === "reorder")) {
+      const body = await readJsonBody(req);
+      const order = body && body.order;
+      if (!Array.isArray(order)) {
+        return sendJson(res, 400, { error: "Se espera una lista 'order' de IDs." });
+      }
+      const photos = await readGalleryJson(cfg);
+      const byId = new Map(photos.map((p) => [String(p.id), p]));
+      const reordered = [];
+      const seen = new Set();
+      for (const pid of order) {
+        const key = String(pid);
+        if (byId.has(key) && !seen.has(key)) {
+          reordered.push(byId.get(key));
+          seen.add(key);
+        }
+      }
+      for (const p of photos) {
+        const key = String(p.id);
+        if (!seen.has(key)) reordered.push(p);
+      }
+
+      await commitChanges(cfg, {
+        upserts: [
+          {
+            path: GALERIA_JSON_PATH,
+            content: JSON.stringify(reordered, null, 2) + "\n",
+            encoding: "utf-8",
+          },
+        ],
+        message: `galeria: actualizar orden ${SKIP_TAG}`,
+      });
+
+      return sendJson(res, 200, reordered.map(attachPreviewUrl));
+    }
+
     // 5. Subir nueva foto (commit atómico con [skip ci])
     if (req.method === "POST") {
       const body = await readJsonBody(req);
@@ -389,43 +426,6 @@ module.exports = async function handler(req, res) {
       });
 
       return sendJson(res, 200, { ok: true, id: photoId });
-    }
-
-    // 8. Reordenar galería (commit atómico con [skip ci])
-    if (req.method === "PUT") {
-      const body = await readJsonBody(req);
-      const order = body && body.order;
-      if (!Array.isArray(order)) {
-        return sendJson(res, 400, { error: "Se espera una lista 'order' de IDs." });
-      }
-      const photos = await readGalleryJson(cfg);
-      const byId = new Map(photos.map((p) => [String(p.id), p]));
-      const reordered = [];
-      const seen = new Set();
-      for (const pid of order) {
-        const key = String(pid);
-        if (byId.has(key) && !seen.has(key)) {
-          reordered.push(byId.get(key));
-          seen.add(key);
-        }
-      }
-      for (const p of photos) {
-        const key = String(p.id);
-        if (!seen.has(key)) reordered.push(p);
-      }
-
-      await commitChanges(cfg, {
-        upserts: [
-          {
-            path: GALERIA_JSON_PATH,
-            content: JSON.stringify(reordered, null, 2) + "\n",
-            encoding: "utf-8",
-          },
-        ],
-        message: `galeria: actualizar orden ${SKIP_TAG}`,
-      });
-
-      return sendJson(res, 200, reordered.map(attachPreviewUrl));
     }
 
     return sendJson(res, 405, { error: "Método no permitido." });
