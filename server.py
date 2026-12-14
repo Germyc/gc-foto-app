@@ -69,6 +69,8 @@ def decode_data_url(data_url):
 
 
 class FotoAppHandler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
 
@@ -77,6 +79,8 @@ class FotoAppHandler(SimpleHTTPRequestHandler):
         if path.startswith("/api/") or path == "/galeria/galeria.json":
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
             self.send_header("Pragma", "no-cache")
+        elif path.startswith("/galeria/fotos/") or path.startswith("/assets/"):
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
         super().end_headers()
 
     def send_json(self, status, payload):
