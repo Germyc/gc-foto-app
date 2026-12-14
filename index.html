@@ -357,6 +357,74 @@
       transform: scale(0.94);
     }
 
+    .reorder-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid var(--border-accent);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reorder-bar.active {
+      display: flex;
+    }
+
+    .reorder-bar span {
+      font-size: 0.82rem;
+      color: var(--cyan-bright);
+      font-weight: 600;
+    }
+
+    .reorder-bar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pos-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      z-index: 6;
+      background: var(--gradient);
+      color: #04131c;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .reorder-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 0 8px 8px;
+    }
+
+    .reorder-btn {
+      border: 1px solid var(--border-accent);
+      background: var(--surface-2);
+      color: var(--cyan-bright);
+      border-radius: 9px;
+      min-height: 36px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reorder-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reorder-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
     .card-body {
       padding: 9px 10px;
     }
@@ -962,7 +1030,17 @@
           <button class="pill-btn" type="button" data-filter="pending">Pendientes</button>
           <button class="pill-btn" type="button" data-filter="hidden">Ocultas</button>
         </div>
-        <span class="count-label" id="photoCount">0 fotos</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="pill-btn" type="button" id="reorderBtn">Ordenar</button>
+          <span class="count-label" id="photoCount">0 fotos</span>
+        </div>
+      </div>
+      <div class="reorder-bar" id="reorderBar">
+        <span>Mové con ◀ ▶ y guardá el orden</span>
+        <div class="reorder-bar-actions">
+          <button class="btn btn-secondary btn-sm" type="button" id="cancelReorderBtn">Cancelar</button>
+          <button class="btn btn-success btn-sm" type="button" id="saveReorderBtn">Guardar orden</button>
+        </div>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
       <div class="empty-state" id="emptyState" style="display:none;">
@@ -1118,6 +1196,8 @@
 
     let photos = [];
     let activeFilter = 'all';
+    let reorderMode = false;
+    let reorderBackup = null;
     let currentPhotoId = null;
     let editingPhotoId = null;
     let imageModified = false;
@@ -1310,6 +1390,68 @@
       }
     }
 
+    function enterReorderMode() {
+      if (photos.length < 2) {
+        showToast('Necesitás al menos 2 fotos para ordenar');
+        return;
+      }
+      reorderMode = true;
+      reorderBackup = photos.slice();
+      activeFilter = 'all';
+      $('searchInput').value = '';
+      document.querySelectorAll('.filter-pills .pill-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.filter === 'all');
+      });
+      $('reorderBtn').classList.add('active');
+      $('reorderBar').classList.add('active');
+      renderGallery();
+    }
+
+    function exitReorderMode(restoreBackup = false) {
+      if (restoreBackup && reorderBackup) {
+        photos = reorderBackup;
+      }
+      reorderMode = false;
+      reorderBackup = null;
+      $('reorderBtn').classList.remove('active');
+      $('reorderBar').classList.remove('active');
+      renderGallery();
+    }
+
+    function movePhoto(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= photos.length) return;
+      const copy = photos.slice();
+      const [moved] = copy.splice(index, 1);
+      copy.splice(target, 0, moved);
+      photos = copy;
+      renderGallery();
+    }
+
+    async function saveReorder() {
+      const btn = $('saveReorderBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      try {
+        const res = await fetch('/api/photos', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: photos.map((p) => p.id) }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo guardar el orden');
+        photos = data;
+        markUnpublished();
+        exitReorderMode(false);
+        showToast('Orden guardado');
+      } catch (err) {
+        showToast(err.message || 'Error al guardar el orden', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar orden';
+      }
+    }
+
     function renderGallery() {
       const term = $('searchInput').value.trim().toLowerCase();
       const filtered = photos.filter((p) => {
@@ -1350,20 +1492,28 @@
       const eyeOffSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 
       grid.innerHTML = filtered
-        .map((p) => {
+        .map((p, idx) => {
           const vis = isPhotoVisible(p);
           return `
           <article class="card ${vis ? '' : 'is-hidden'}" data-id="${escapeHtml(p.id)}">
-            ${!p.title ? '<span class="card-badge">Sin título</span>' : ''}
+            ${reorderMode
+              ? `<span class="pos-badge">#${idx + 1}</span>`
+              : (!p.title ? '<span class="card-badge">Sin título</span>' : '')}
+            ${reorderMode ? '' : `
             <button class="vis-toggle ${vis ? '' : 'off'}" type="button" data-toggle-id="${escapeHtml(p.id)}" title="${vis ? 'Visible en la web (tocar para ocultar)' : 'Oculta en la web (tocar para mostrar)'}">
               ${vis ? eyeOpenSvg : eyeOffSvg}
               ${vis ? 'Visible' : 'Oculta'}
-            </button>
+            </button>`}
             <img class="card-thumb" src="${escapeHtml(photoSrc(p))}" alt="${escapeHtml(p.title || 'Foto sin título')}" loading="lazy">
             <div class="card-body">
               <h3 class="card-title ${p.title ? '' : 'pending'}">${escapeHtml(p.title || 'Pendiente de datos')}</h3>
-              <p class="card-desc">${escapeHtml(p.description || 'Sin descripción')}</p>
+              ${reorderMode ? '' : `<p class="card-desc">${escapeHtml(p.description || 'Sin descripción')}</p>`}
             </div>
+            ${reorderMode ? `
+            <div class="reorder-controls">
+              <button class="reorder-btn" type="button" data-move-idx="${idx}" data-delta="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Mover antes">◀</button>
+              <button class="reorder-btn" type="button" data-move-idx="${idx}" data-delta="1" ${idx === filtered.length - 1 ? 'disabled' : ''} aria-label="Mover después">▶</button>
+            </div>` : ''}
           </article>
         `;
         })
@@ -1376,8 +1526,17 @@
         });
       });
 
+      grid.querySelectorAll('.reorder-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          movePhoto(Number(btn.dataset.moveIdx), Number(btn.dataset.delta));
+        });
+      });
+
       grid.querySelectorAll('.card').forEach((card) => {
-        card.addEventListener('click', () => openDetail(card.dataset.id));
+        card.addEventListener('click', () => {
+          if (!reorderMode) openDetail(card.dataset.id);
+        });
       });
     }
 
@@ -2020,13 +2179,21 @@
     $('photoTitle').addEventListener('input', updateMetaDot);
     $('photoDesc').addEventListener('input', updateMetaDot);
 
-    document.querySelectorAll('.pill-btn').forEach((btn) => {
+    document.querySelectorAll('.filter-pills .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (reorderMode) exitReorderMode(true);
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.filter-pills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
         renderGallery();
       });
     });
+
+    $('reorderBtn').addEventListener('click', () => {
+      if (reorderMode) exitReorderMode(true);
+      else enterReorderMode();
+    });
+    $('cancelReorderBtn').addEventListener('click', () => exitReorderMode(true));
+    $('saveReorderBtn').addEventListener('click', saveReorder);
 
     $('closeCameraBtn').addEventListener('click', () => {
       if (seqSavedCount > 0) renderGallery();

@@ -248,6 +248,37 @@ class FotoAppHandler(SimpleHTTPRequestHandler):
         write_photos(remaining)
         self.send_json(200, {"ok": True, "id": photo_id})
 
+    def do_PUT(self):
+        path = urlparse(self.path).path
+        if path != "/api/photos":
+            self.send_json(404, {"error": "Ruta no encontrada"})
+            return
+        try:
+            body = self.read_json_body()
+            order = body.get("order")
+            if not isinstance(order, list):
+                self.send_json(400, {"error": "Se espera una lista 'order' de IDs."})
+                return
+            photos = read_photos()
+            by_id = {str(p.get("id")): p for p in photos}
+            reordered = []
+            seen = set()
+            for pid in order:
+                key = str(pid)
+                if key in by_id and key not in seen:
+                    reordered.append(by_id[key])
+                    seen.add(key)
+            for p in photos:
+                key = str(p.get("id"))
+                if key not in seen:
+                    reordered.append(p)
+            write_photos(reordered)
+            self.send_json(200, reordered)
+        except ValueError as err:
+            self.send_json(400, {"error": str(err)})
+        except Exception as err:
+            self.send_json(500, {"error": f"Error al reordenar: {err}"})
+
 
 def main():
     port = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else "8080"))
