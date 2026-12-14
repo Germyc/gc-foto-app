@@ -195,11 +195,42 @@
       <div class="lightbox-body">
         <h3 id="lbTitle"></h3>
         <p id="lbDesc"></p>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-dark" type="button" id="lbDownloadBtn">Descargar foto</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    let currentLbItem = null;
+
+    async function downloadLbItem() {
+      if (!currentLbItem) return;
+      const src = currentLbItem.image;
+      const filename = currentLbItem.filename || 'foto.jpg';
+      try {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch {
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = filename;
+        a.click();
+      }
+    }
+
+    document.getElementById('lbDownloadBtn').addEventListener('click', downloadLbItem);
+
     function escapeHtml(text) {
       const d = document.createElement('div');
       d.textContent = text || '';
@@ -236,6 +267,7 @@
         grid.querySelectorAll('.item').forEach((el) => {
           el.addEventListener('click', () => {
             const item = items[Number(el.dataset.idx)];
+            currentLbItem = item;
             document.getElementById('lbImg').src = item.image;
             document.getElementById('lbImg').alt = item.title;
             document.getElementById('lbTitle').textContent = item.title;

@@ -1381,6 +1381,31 @@
       });
     }
 
+    async function downloadPhoto(photo) {
+      if (!photo) return;
+      const src = photoSrc(photo);
+      const filename = photo.filename || `${(photo.title || 'foto').replace(/[^a-zA-Z0-9_-]+/g, '_')}.jpg`;
+      try {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Descargando foto...');
+      } catch {
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = filename;
+        a.click();
+      }
+    }
+
     function openDetail(id) {
       const photo = photos.find((p) => String(p.id) === String(id));
       if (!photo) return;
@@ -1403,6 +1428,7 @@
         <div class="detail-actions">
           <button class="btn btn-secondary btn-sm" type="button" id="detailBackBtn">← Volver</button>
           <button class="btn ${vis ? 'btn-secondary' : 'btn-success'} btn-sm" type="button" id="detailVisBtn">${vis ? 'Ocultar en web' : 'Mostrar en web'}</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="detailDownloadBtn">Descargar</button>
           <button class="btn btn-primary btn-sm" type="button" id="detailEditBtn">Editar</button>
           <button class="btn btn-danger btn-sm" type="button" id="detailDeleteBtn">Borrar</button>
         </div>
@@ -1410,6 +1436,7 @@
 
       $('detailBackBtn').addEventListener('click', () => showScreen('screenGallery'));
       $('detailVisBtn').addEventListener('click', () => togglePhotoVisibility(photo.id, true));
+      $('detailDownloadBtn').addEventListener('click', () => downloadPhoto(photo));
       $('detailEditBtn').addEventListener('click', () => editExistingPhoto(photo));
       $('detailDeleteBtn').addEventListener('click', () => deletePhoto(photo.id));
       showScreen('screenDetail');
