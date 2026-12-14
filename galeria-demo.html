@@ -212,9 +212,10 @@
       try {
         const res = await fetch('./galeria/galeria.json', { cache: 'no-store' });
         if (!res.ok) throw new Error('No se encontró galeria.json');
-        const items = await res.json();
+        const rawItems = await res.json();
+        const items = Array.isArray(rawItems) ? rawItems.filter((item) => item.visible !== false) : [];
 
-        if (!Array.isArray(items) || items.length === 0) {
+        if (items.length === 0) {
           grid.innerHTML = '';
           empty.style.display = 'block';
           return;

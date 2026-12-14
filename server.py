@@ -141,6 +141,7 @@ class FotoAppHandler(SimpleHTTPRequestHandler):
                 "image": f"galeria/fotos/{filename}",
                 "filename": filename,
                 "sizeBytes": len(raw_bytes),
+                "visible": bool(body.get("visible", True)),
                 "date": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -163,20 +164,28 @@ class FotoAppHandler(SimpleHTTPRequestHandler):
         photo_id = path.split("/api/photos/", 1)[1].strip("/")
         try:
             body = self.read_json_body()
-            title = str(body.get("title", "")).strip()
-            description = str(body.get("description", "")).strip()
+            has_title = "title" in body
+            has_desc = "description" in body
+            has_visible = "visible" in body
+            title = str(body.get("title", "")).strip() if has_title else ""
+            description = str(body.get("description", "")).strip() if has_desc else ""
             image_data = str(body.get("image", "")).strip()
 
             photos = read_photos()
             updated = None
             for item in photos:
                 if str(item.get("id")) == photo_id:
-                    item["title"] = title
-                    item["description"] = description
+                    if has_title:
+                        item["title"] = title
+                    if has_desc:
+                        item["description"] = description
+                    if has_visible:
+                        item["visible"] = bool(body.get("visible"))
                     if image_data:
                         ext, raw_bytes = decode_data_url(image_data)
                         old_filename = item.get("filename")
-                        new_filename = f"{sanitize_slug(title)}_{int(time.time() * 1000)}.{ext}"
+                        slug_source = item.get("title", "")
+                        new_filename = f"{sanitize_slug(slug_source)}_{int(time.time() * 1000)}.{ext}"
                         ensure_storage()
                         (FOTOS_DIR / new_filename).write_bytes(raw_bytes)
                         if old_filename and old_filename != new_filename:

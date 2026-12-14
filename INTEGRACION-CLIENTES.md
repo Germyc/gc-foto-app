@@ -89,8 +89,9 @@ En la página web del cliente (`index.html`), agregá un contenedor `<div id="ga
   try {
     const res = await fetch('./galeria/galeria.json', { cache: 'no-store' });
     if (!res.ok) return;
-    const fotos = await res.json();
-    if (!Array.isArray(fotos) || fotos.length === 0) return;
+    const rawFotos = await res.json();
+    const fotos = Array.isArray(rawFotos) ? rawFotos.filter((f) => f.visible !== false) : [];
+    if (fotos.length === 0) return;
 
     const esc = (t) => {
       const d = document.createElement('div');

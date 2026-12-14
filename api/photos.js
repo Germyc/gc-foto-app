@@ -299,6 +299,7 @@ module.exports = async function handler(req, res) {
         image: imagePath,
         filename,
         sizeBytes,
+        visible: body.visible === undefined ? true : Boolean(body.visible),
         date: new Date().toISOString(),
       };
 
@@ -320,16 +321,18 @@ module.exports = async function handler(req, res) {
     if (req.method === "PATCH") {
       if (!photoId) return sendJson(res, 400, { error: "Falta el ID de la foto." });
       const body = await readJsonBody(req);
-      const title = String(body.title || "").trim();
-      const description = String(body.description || "").trim();
+      const hasTitle = Object.prototype.hasOwnProperty.call(body, "title");
+      const hasDesc = Object.prototype.hasOwnProperty.call(body, "description");
+      const hasVisible = Object.prototype.hasOwnProperty.call(body, "visible");
       const imageData = String(body.image || "").trim();
 
       const photos = await readGalleryJson(cfg);
       const target = photos.find((p) => String(p.id) === String(photoId));
       if (!target) return sendJson(res, 404, { error: "Foto no encontrada." });
 
-      target.title = title;
-      target.description = description;
+      if (hasTitle) target.title = String(body.title || "").trim();
+      if (hasDesc) target.description = String(body.description || "").trim();
+      if (hasVisible) target.visible = Boolean(body.visible);
 
       const upserts = [];
       const deletes = [];
@@ -337,7 +340,7 @@ module.exports = async function handler(req, res) {
       if (imageData) {
         const { ext, base64, sizeBytes } = decodeDataUrl(imageData);
         const oldFilename = target.filename;
-        const newFilename = `${sanitizeSlug(title)}_${Date.now()}.${ext}`;
+        const newFilename = `${sanitizeSlug(target.title || "")}_${Date.now()}.${ext}`;
         const newPath = `${FOTOS_PREFIX}${newFilename}`;
         upserts.push({ path: newPath, content: base64, encoding: "base64" });
         if (oldFilename && oldFilename !== newFilename) {
