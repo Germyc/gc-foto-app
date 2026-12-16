@@ -1202,6 +1202,7 @@
     let reorderBackup = null;
     let currentPhotoId = null;
     let editingPhotoId = null;
+    let replacingPhoto = false;
     let imageModified = false;
     let supportsPublish = false;
     let hasUnpublished = false;
@@ -1822,10 +1823,21 @@
       try {
         const canvas = await fileToResizedCanvas(file);
         stopLiveCamera();
-        editingPhotoId = null;
-        imageModified = true;
-        openEditorWithCanvas(canvas, '', '');
+        if (replacingPhoto && editingPhotoId) {
+          const keepTitle = $('photoTitle').value;
+          const keepDesc = $('photoDesc').value;
+          replacingPhoto = false;
+          imageModified = true;
+          openEditorWithCanvas(canvas, keepTitle, keepDesc);
+          showToast('Imagen reemplazada (tocá Guardar)');
+        } else {
+          replacingPhoto = false;
+          editingPhotoId = null;
+          imageModified = true;
+          openEditorWithCanvas(canvas, '', '');
+        }
       } catch (err) {
+        replacingPhoto = false;
         showToast(err.message || 'No se pudo procesar la foto', true);
       }
     }
@@ -1863,7 +1875,8 @@
         c.classList.toggle('active', c.dataset.ratio === 'free');
       });
 
-      $('retakeBtn').style.display = editingPhotoId ? 'none' : 'inline-flex';
+      $('retakeBtn').style.display = 'inline-flex';
+      $('retakeBtn').textContent = editingPhotoId ? 'Cambiar foto' : 'Otra foto';
       $('photoTitle').value = title;
       $('photoDesc').value = description;
       updateMetaDot();
@@ -2269,11 +2282,20 @@
       drawEditorCanvas();
     });
 
-    $('retakeBtn').addEventListener('click', () => startLiveCamera(cameraFacing));
+    $('retakeBtn').addEventListener('click', () => {
+      if (editingPhotoId) {
+        replacingPhoto = true;
+        $('galleryInput').click();
+      } else {
+        replacingPhoto = false;
+        startLiveCamera(cameraFacing);
+      }
+    });
     $('cancelEditBtn').addEventListener('click', () => {
       const wasEditing = editingPhotoId;
       sourceCanvas = null;
       editingPhotoId = null;
+      replacingPhoto = false;
       if (wasEditing) openDetail(wasEditing);
       else showScreen('screenGallery');
     });
