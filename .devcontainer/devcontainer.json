@@ -7,7 +7,7 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "Google.antigravity"
+        "google.google-antigravity"
       ],
       "settings": {
         "files.autoSave": "afterDelay"
