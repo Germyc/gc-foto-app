@@ -1752,9 +1752,19 @@
       }
 
       stopLiveCamera();
-      editingPhotoId = null;
-      imageModified = true;
-      openEditorWithCanvas(canvas, '', '');
+      if (replacingPhoto && editingPhotoId) {
+        const keepTitle = $('photoTitle').value;
+        const keepDesc = $('photoDesc').value;
+        replacingPhoto = false;
+        imageModified = true;
+        openEditorWithCanvas(canvas, keepTitle, keepDesc);
+        showToast('Imagen reemplazada (tocá Guardar)');
+      } else {
+        replacingPhoto = false;
+        editingPhotoId = null;
+        imageModified = true;
+        openEditorWithCanvas(canvas, '', '');
+      }
     }
 
     // ==================== ARCHIVO DESDE GALERÍA ====================
@@ -2217,6 +2227,12 @@
     $('saveReorderBtn').addEventListener('click', saveReorder);
 
     $('closeCameraBtn').addEventListener('click', () => {
+      if (replacingPhoto && editingPhotoId) {
+        replacingPhoto = false;
+        stopLiveCamera();
+        showScreen('screenEditor');
+        return;
+      }
       if (seqSavedCount > 0) renderGallery();
       showScreen('screenGallery');
     });
@@ -2285,7 +2301,9 @@
     $('retakeBtn').addEventListener('click', () => {
       if (editingPhotoId) {
         replacingPhoto = true;
-        $('galleryInput').click();
+        seqMode = false;
+        updateSeqUI();
+        startLiveCamera(cameraFacing);
       } else {
         replacingPhoto = false;
         startLiveCamera(cameraFacing);
