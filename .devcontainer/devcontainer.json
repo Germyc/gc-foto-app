@@ -1,0 +1,17 @@
+{
+  "name": "gc-foto-app (Codespaces)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [
+    8000
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Google.antigravity"
+      ],
+      "settings": {
+        "files.autoSave": "afterDelay"
+      }
+    }
+  }
+}
