@@ -34,8 +34,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      min-height: 100%;
+    }
+
     html, body {
-      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -44,7 +47,6 @@
 
     body {
       min-height: 100dvh;
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
 
     body.mode-fullscreen {
@@ -133,7 +135,7 @@
     }
 
     .screen-pad {
-      padding: 12px 14px 20px;
+      padding: 12px 14px calc(96px + env(safe-area-inset-bottom));
     }
 
     /* Botones */

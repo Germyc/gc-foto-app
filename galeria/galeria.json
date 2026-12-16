@@ -1,0 +1,127 @@
+[
+  {
+    "id": "1797208334164",
+    "title": "El té",
+    "description": "Tomando un té",
+    "image": "galeria/fotos/el-te_1797208334164.jpg",
+    "filename": "el-te_1797208334164.jpg",
+    "sizeBytes": 109672,
+    "visible": true,
+    "date": "2026-12-14T00:32:14.173176+00:00"
+  },
+  {
+    "id": "1795643128382",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795643128382.jpg",
+    "filename": "foto_1795643128382.jpg",
+    "sizeBytes": 72276,
+    "date": "2026-11-25T21:45:28.386033+00:00",
+    "visible": false
+  },
+  {
+    "id": "1795643700602",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795643700602.jpg",
+    "filename": "foto_1795643700602.jpg",
+    "sizeBytes": 156646,
+    "date": "2026-11-25T21:55:00.602432+00:00",
+    "visible": true
+  },
+  {
+    "id": "1795643016394",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795643016394.jpg",
+    "filename": "foto_1795643016394.jpg",
+    "sizeBytes": 177815,
+    "date": "2026-11-25T21:43:36.397048+00:00"
+  },
+  {
+    "id": "1795640863776",
+    "title": "Lau",
+    "description": "Loca",
+    "image": "galeria/fotos/lau_1795641175024.jpg",
+    "filename": "lau_1795641175024.jpg",
+    "sizeBytes": 42622,
+    "date": "2026-11-25T21:07:43.777928+00:00"
+  },
+  {
+    "id": "1795640507015",
+    "title": "Taza",
+    "description": "Ben 10",
+    "image": "galeria/fotos/taza_1795640507015.jpg",
+    "filename": "taza_1795640507015.jpg",
+    "sizeBytes": 67124,
+    "date": "2026-11-25T21:01:47.015814+00:00"
+  },
+  {
+    "id": "1795641672841",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795641672841.jpg",
+    "filename": "foto_1795641672841.jpg",
+    "sizeBytes": 113311,
+    "date": "2026-11-25T21:21:12.841630+00:00",
+    "visible": false
+  },
+  {
+    "id": "1795641735788",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795641735788.jpg",
+    "filename": "foto_1795641735788.jpg",
+    "sizeBytes": 106755,
+    "date": "2026-11-25T21:22:15.788554+00:00",
+    "visible": false
+  },
+  {
+    "id": "1795639911282",
+    "title": "Mouse",
+    "description": "Logitech usadito bueno",
+    "image": "galeria/fotos/mouse_1795640415331.jpg",
+    "filename": "mouse_1795640415331.jpg",
+    "sizeBytes": 60728,
+    "date": "2026-11-25T20:51:51.283605+00:00"
+  },
+  {
+    "id": "1795639400050",
+    "title": "Cena de sabado",
+    "description": "Empanadas y biscochuelo",
+    "image": "galeria/fotos/cena-de-sabado_1795639400050.jpg",
+    "filename": "cena-de-sabado_1795639400050.jpg",
+    "sizeBytes": 159570,
+    "date": "2026-11-25T20:43:20.050777+00:00"
+  },
+  {
+    "id": "1795639289466",
+    "title": "logo",
+    "description": "7 colores",
+    "image": "galeria/fotos/logo_1795639289466.jpg",
+    "filename": "logo_1795639289466.jpg",
+    "sizeBytes": 47049,
+    "date": "2026-11-25T20:41:29.467721+00:00",
+    "visible": false
+  },
+  {
+    "id": "1795643034904",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795643034904.jpg",
+    "filename": "foto_1795643034904.jpg",
+    "sizeBytes": 136256,
+    "date": "2026-11-25T21:43:54.904971+00:00",
+    "visible": false
+  },
+  {
+    "id": "1795643042093",
+    "title": "",
+    "description": "",
+    "image": "galeria/fotos/foto_1795643042093.jpg",
+    "filename": "foto_1795643042093.jpg",
+    "sizeBytes": 125485,
+    "date": "2026-11-25T21:44:02.094272+00:00",
+    "visible": false
+  }
+]
